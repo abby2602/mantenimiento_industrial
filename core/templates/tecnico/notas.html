@@ -1,0 +1,24 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Orden #{{ orden.folio }}</h1>
+    <p>{{ orden.equipo.codigo }} · {{ orden.descripcion_falla }}</p>
+  </div>
+  <a class="btn btn-sec" href="{% url 'tec_historial' %}"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta-titulo">
+    <h2><i class="bi bi-journal-text"></i> Tus notas</h2>
+    <span class="candado"><i class="bi bi-lock-fill"></i> Descifradas solo para ti</span>
+  </div>
+  {% for n in notas %}
+    <p class="suave">Registrada el {{ n.Fecha|date:"d/m/Y H:i" }}</p>
+    <div class="nota"><h4>Diagnóstico</h4><p>{{ n.Diagnostico }}</p></div>
+    <div class="nota"><h4>Nota técnica</h4><p>{{ n.NotaTecnica }}</p></div>
+  {% empty %}
+    <p class="vacio"><i class="bi bi-journal-x"></i>Esta orden no tiene notas registradas.</p>
+  {% endfor %}
+</div>
+{% endblock %}

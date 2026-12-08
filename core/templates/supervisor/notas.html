@@ -1,0 +1,35 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Orden #{{ orden.folio }}</h1>
+    <p>{{ orden.descripcion_falla }}</p>
+  </div>
+  <a class="btn btn-sec" href="{% url 'sup_ordenes' %}"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<div class="tarjeta">
+  <div class="detalle">
+    <div><span>Equipo</span><strong>{{ orden.equipo.codigo }}</strong></div>
+    <div><span>Área</span><strong>{{ orden.equipo.area.nombre }}</strong></div>
+    <div><span>Técnico</span><strong>{{ orden.tecnico.nombre|default:"—" }}</strong></div>
+    <div><span>Apertura</span><strong>{{ orden.apertura|date:"d/m/Y" }}</strong></div>
+    <div><span>Cierre</span><strong>{{ orden.cierre|date:"d/m/Y"|default:"—" }}</strong></div>
+    <div><span>Estado</span><strong><span class="etiqueta e-{{ orden.estado|lower }}">{{ orden.estado }}</span></strong></div>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta-titulo">
+    <h2><i class="bi bi-journal-text"></i> Notas de la intervención</h2>
+    <span class="candado"><i class="bi bi-lock-fill"></i> Guardadas cifradas con AES-256</span>
+  </div>
+  {% for n in notas %}
+    <p class="suave">Intervención registrada el {{ n.Fecha|date:"d/m/Y H:i" }}</p>
+    <div class="nota"><h4>Diagnóstico</h4><p>{{ n.Diagnostico }}</p></div>
+    <div class="nota"><h4>Nota técnica</h4><p>{{ n.NotaTecnica }}</p></div>
+  {% empty %}
+    <p class="vacio"><i class="bi bi-journal-x"></i>Esta orden no tiene notas registradas.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Técnicos</h1>
+    <p>Personal de mantenimiento. Solo los activos pueden recibir órdenes.</p>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><h2><i class="bi bi-person-badge"></i> Plantilla</h2></div>
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead><tr><th>#</th><th>Nombre</th><th>Correo</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          {% for t in tecnicos %}
+          <tr>
+            <td class="suave">{{ t.id_tecnico }}</td>
+            <td class="folio">{{ t.nombre }}</td>
+            <td class="suave">{{ t.correo }}</td>
+            <td>{% if t.activo %}<span class="etiqueta e-activo">Activo</span>{% else %}<span class="etiqueta e-inactivo">Inactivo</span>{% endif %}</td>
+            <td>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="estado">
+                <input type="hidden" name="id" value="{{ t.id_tecnico }}">
+                {% if t.activo %}
+                  <button class="btn btn-peligro btn-chico">Desactivar</button>
+                {% else %}
+                  <button class="btn btn-exito btn-chico">Activar</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><h2><i class="bi bi-person-plus"></i> Registrar técnico</h2></div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="crear">
+      <div class="campo"><label>Nombre completo *</label><input name="nombre" maxlength="100" required></div>
+      <div class="campo"><label>Correo *</label><input type="email" name="correo" maxlength="150" required></div>
+      <button class="btn btn-ancho"><i class="bi bi-check2"></i> Guardar técnico</button>
+    </form>
+    <p class="suave" style="font-size:13px;margin-bottom:0">Después crea su cuenta en <a href="{% url 'admin_usuarios' %}">Usuarios</a> con el rol Técnico.</p>
+  </div>
+</div>
+{% endblock %}

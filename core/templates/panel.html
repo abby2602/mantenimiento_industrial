@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block clase_body %}rol-{{ request.rol|lower }}{% endblock %}
+
+{% block cuerpo %}
+{% with actual=request.resolver_match.url_name %}
+<div class="app">
+  <aside class="lateral">
+    <div class="marca">
+      <div class="marca-icono"><i class="bi bi-gear-wide-connected"></i></div>
+      <div class="marca-texto">
+        <strong>Mantenimiento</strong>
+        <span>Industrial</span>
+      </div>
+    </div>
+
+    <div class="chip-rol">
+      {% if request.rol == 'Administrador' %}<i class="bi bi-shield-lock-fill"></i> Panel de Administrador
+      {% elif request.rol == 'Supervisor' %}<i class="bi bi-clipboard2-data-fill"></i> Panel de Supervisor
+      {% else %}<i class="bi bi-tools"></i> Panel de Técnico{% endif %}
+    </div>
+
+    <nav class="menu">
+      <div class="menu-titulo">Menú</div>
+      {% if request.rol == 'Administrador' %}
+        <a href="{% url 'admin_inicio' %}" class="{% if actual == 'admin_inicio' %}activo{% endif %}"><i class="bi bi-grid-1x2"></i> Resumen</a>
+        <a href="{% url 'admin_usuarios' %}" class="{% if actual == 'admin_usuarios' %}activo{% endif %}"><i class="bi bi-people"></i> Usuarios</a>
+        <a href="{% url 'admin_tecnicos' %}" class="{% if actual == 'admin_tecnicos' %}activo{% endif %}"><i class="bi bi-person-badge"></i> Técnicos</a>
+        <a href="{% url 'admin_equipos' %}" class="{% if actual == 'admin_equipos' %}activo{% endif %}"><i class="bi bi-cpu"></i> Equipos</a>
+        <a href="{% url 'admin_repuestos' %}" class="{% if actual == 'admin_repuestos' %}activo{% endif %}"><i class="bi bi-box-seam"></i> Repuestos</a>
+        <div class="menu-titulo">Avanzado</div>
+        <a href="/admin/" target="_blank"><i class="bi bi-database-gear"></i> Admin de Django</a>
+      {% elif request.rol == 'Supervisor' %}
+        <a href="{% url 'sup_inicio' %}" class="{% if actual == 'sup_inicio' %}activo{% endif %}"><i class="bi bi-grid-1x2"></i> Resumen</a>
+        <a href="{% url 'sup_nueva_orden' %}" class="{% if actual == 'sup_nueva_orden' %}activo{% endif %}"><i class="bi bi-plus-circle"></i> Nueva orden</a>
+        <a href="{% url 'sup_ordenes' %}" class="{% if actual == 'sup_ordenes' or actual == 'sup_notas' %}activo{% endif %}"><i class="bi bi-list-check"></i> Órdenes</a>
+        <a href="{% url 'sup_equipos' %}" class="{% if actual == 'sup_equipos' or actual == 'sup_historial' %}activo{% endif %}"><i class="bi bi-cpu"></i> Equipos</a>
+        <a href="{% url 'sup_reportes' %}" class="{% if actual == 'sup_reportes' %}activo{% endif %}"><i class="bi bi-bar-chart-line"></i> Reportes</a>
+      {% else %}
+        <a href="{% url 'tec_inicio' %}" class="{% if actual == 'tec_inicio' or actual == 'tec_intervencion' %}activo{% endif %}"><i class="bi bi-wrench-adjustable"></i> Mis órdenes</a>
+        <a href="{% url 'tec_historial' %}" class="{% if actual == 'tec_historial' or actual == 'tec_notas' %}activo{% endif %}"><i class="bi bi-clock-history"></i> Historial</a>
+        <a href="{% url 'tec_repuestos' %}" class="{% if actual == 'tec_repuestos' %}activo{% endif %}"><i class="bi bi-box-seam"></i> Repuestos</a>
+      {% endif %}
+    </nav>
+
+    <div class="usuario-caja">
+      <div class="avatar">{{ user.first_name|default:user.username|slice:":1" }}</div>
+      <div class="datos">
+        <strong>{{ user.get_full_name|default:user.username }}</strong>
+        <span>{% if request.rol == "Tecnico" %}Técnico{% else %}{{ request.rol }}{% endif %}</span>
+      </div>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="btn-salir" type="submit" title="Cerrar sesión"><i class="bi bi-box-arrow-right"></i></button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="principal">
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% endwith %}
+{% endblock %}

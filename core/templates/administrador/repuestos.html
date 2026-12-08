@@ -1,0 +1,54 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Repuestos</h1>
+    <p>Inventario de refacciones. Cada movimiento queda en la auditoría.</p>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><h2><i class="bi bi-box-seam"></i> Inventario</h2></div>
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead><tr><th>SKU</th><th>Descripción</th><th>Existencia</th><th>Reabastecer</th></tr></thead>
+        <tbody>
+          {% for r in repuestos %}
+          <tr>
+            <td class="folio">{{ r.sku }}</td>
+            <td>{{ r.descripcion }}</td>
+            <td>
+              {% if r.existencia == 0 %}<span class="etiqueta e-agotado">Agotado</span>
+              {% elif r.existencia < 5 %}<span class="etiqueta e-abierta">{{ r.existencia }} pzas</span>
+              {% else %}<span class="etiqueta e-activo">{{ r.existencia }} pzas</span>{% endif %}
+            </td>
+            <td>
+              <form method="post" class="en-linea">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="reabastecer">
+                <input type="hidden" name="id" value="{{ r.id_repuesto }}">
+                <input type="number" name="cantidad" min="1" placeholder="+ pzas" style="min-width:90px;width:90px" required>
+                <button class="btn btn-chico"><i class="bi bi-plus-lg"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><h2><i class="bi bi-plus-circle"></i> Nuevo repuesto</h2></div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="crear">
+      <div class="campo"><label>SKU *</label><input name="sku" maxlength="30" placeholder="Ej. MOT-AC-01" required></div>
+      <div class="campo"><label>Descripción *</label><input name="descripcion" maxlength="100" required></div>
+      <div class="campo"><label>Existencia inicial *</label><input type="number" name="existencia" min="0" value="0" required></div>
+      <button class="btn btn-ancho"><i class="bi bi-check2"></i> Guardar repuesto</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

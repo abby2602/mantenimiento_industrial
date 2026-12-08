@@ -1,0 +1,62 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Cerrar orden #{{ orden.folio }}</h1>
+    <p>Documenta lo que encontraste y lo que hiciste.</p>
+  </div>
+  <a class="btn btn-sec" href="{% url 'tec_inicio' %}"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <form method="post">
+      {% csrf_token %}
+      <div class="campo">
+        <label>Diagnóstico *</label>
+        <textarea name="diagnostico" maxlength="2000" placeholder="¿Cuál fue la causa de la falla?" required>{{ request.POST.diagnostico }}</textarea>
+      </div>
+      <div class="campo">
+        <label>Nota técnica *</label>
+        <textarea name="nota" maxlength="2000" placeholder="¿Qué reparación realizaste?" required>{{ request.POST.nota }}</textarea>
+      </div>
+      <div class="fila-campos">
+        <div class="campo">
+          <label>Repuesto utilizado</label>
+          <select name="repuesto" id="repuesto">
+            <option value="">No usé repuestos</option>
+            {% for r in repuestos %}<option value="{{ r.id_repuesto }}">{{ r.descripcion }} ({{ r.existencia }} disp.)</option>{% endfor %}
+          </select>
+        </div>
+        <div class="campo">
+          <label>Cantidad</label>
+          <input type="number" name="cantidad" id="cantidad" min="1" placeholder="Piezas" disabled>
+        </div>
+      </div>
+      <p class="candado"><i class="bi bi-lock-fill"></i> El diagnóstico y la nota se guardan cifrados.</p>
+      <button class="btn btn-ancho" type="submit"><i class="bi bi-check2-circle"></i> Registrar intervención y cerrar orden</button>
+    </form>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><h2><i class="bi bi-info-circle"></i> Detalle de la orden</h2></div>
+    <div class="detalle" style="grid-template-columns:1fr 1fr">
+      <div><span>Equipo</span><strong>{{ orden.equipo.codigo }}</strong></div>
+      <div><span>Área</span><strong>{{ orden.equipo.area.nombre }}</strong></div>
+      <div><span>Apertura</span><strong>{{ orden.apertura|date:"d/m/Y" }}</strong></div>
+      <div><span>Prioridad</span><strong>{% if orden.prioridad == 1 %}Alta{% elif orden.prioridad == 2 %}Media{% else %}Baja{% endif %}</strong></div>
+    </div>
+    <div class="nota" style="margin-top:18px"><h4>Falla reportada</h4><p>{{ orden.descripcion_falla }}</p></div>
+  </div>
+</div>
+
+<script>
+  const repuesto = document.getElementById('repuesto');
+  const cantidad = document.getElementById('cantidad');
+  repuesto.addEventListener('change', () => {
+    cantidad.disabled = !repuesto.value;
+    cantidad.required = !!repuesto.value;
+    if (!repuesto.value) cantidad.value = '';
+  });
+</script>
+{% endblock %}

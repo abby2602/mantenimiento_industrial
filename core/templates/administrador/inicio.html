@@ -1,0 +1,56 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Hola, {{ user.first_name|default:user.username }}</h1>
+    <p>Así está la planta hoy.</p>
+  </div>
+  <a class="btn" href="{% url 'admin_usuarios' %}"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-icono"><i class="bi bi-people"></i></div><div><strong>{{ total_usuarios }}</strong><span>Usuarios</span></div></div>
+  <div class="kpi"><div class="kpi-icono verde"><i class="bi bi-person-check"></i></div><div><strong>{{ tecnicos_activos }}</strong><span>Técnicos activos</span></div></div>
+  <div class="kpi"><div class="kpi-icono"><i class="bi bi-cpu"></i></div><div><strong>{{ total_equipos }}</strong><span>Equipos</span></div></div>
+  <div class="kpi"><div class="kpi-icono ambar"><i class="bi bi-wrench"></i></div><div><strong>{{ equipos_mant }}</strong><span>En mantenimiento</span></div></div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <div class="tarjeta-titulo">
+      <div><h2><i class="bi bi-person-lines-fill"></i> Usuarios recientes</h2></div>
+      <a href="{% url 'admin_usuarios' %}">Ver todos</a>
+    </div>
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th></tr></thead>
+        <tbody>
+          {% for u in usuarios_recientes %}
+          <tr>
+            <td class="folio">{{ u.username }}</td>
+            <td>{{ u.get_full_name|default:"—" }}</td>
+            <td><span class="etiqueta e-rol">{{ u.rol }}</span></td>
+            <td>{% if u.is_active %}<span class="etiqueta e-activo">Activo</span>{% else %}<span class="etiqueta e-inactivo">Inactivo</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-titulo">
+      <div><h2><i class="bi bi-exclamation-triangle"></i> Repuestos por agotarse</h2><p>Existencia menor a 5 piezas</p></div>
+    </div>
+    {% for r in repuestos_bajos %}
+      <div class="barra-fila" style="grid-template-columns: 1fr auto;">
+        <div><span>{{ r.descripcion }}</span><br><small class="suave">{{ r.sku }}</small></div>
+        <span class="etiqueta {% if r.existencia == 0 %}e-agotado{% else %}e-abierta{% endif %}">{{ r.existencia }} pzas</span>
+      </div>
+    {% empty %}
+      <p class="vacio"><i class="bi bi-check2-circle"></i>Todo el inventario está bien surtido.</p>
+    {% endfor %}
+    <a class="btn btn-sec btn-ancho" href="{% url 'admin_repuestos' %}"><i class="bi bi-box-seam"></i> Ir a repuestos</a>
+  </div>
+</div>
+{% endblock %}

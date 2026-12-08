@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Mantenimiento Industrial{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'core/estilos.css' %}">
+</head>
+<body class="{% block clase_body %}{% endblock %}">
+  {% if messages %}
+  <div class="mensajes">
+    {% for m in messages %}
+    <div class="mensaje {% if m.tags == 'error' %}error{% endif %}">
+      <i class="bi {% if m.tags == 'error' %}bi-x-circle-fill{% else %}bi-check-circle-fill{% endif %}"></i>
+      <div>{{ m }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <script>
+    setTimeout(() => document.querySelector('.mensajes')?.remove(), 5000);
+  </script>
+  {% endif %}
+
+  {% block cuerpo %}{% endblock %}
+</body>
+</html>

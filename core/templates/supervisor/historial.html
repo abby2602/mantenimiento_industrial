@@ -1,0 +1,31 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Historial de {{ equipo.codigo }}</h1>
+    <p>Área {{ equipo.area.nombre }} · <span class="etiqueta e-{{ equipo.estado|slugify }}">{{ equipo.estado }}</span></p>
+  </div>
+  <a class="btn btn-sec" href="{% url 'sup_equipos' %}"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Folio</th><th>Falla</th><th>Estado</th><th>Apertura</th><th>Cierre</th></tr></thead>
+      <tbody>
+        {% for h in historial %}
+        <tr>
+          <td class="folio">#{{ h.Folio }}</td>
+          <td>{{ h.DescripcionFalla }}</td>
+          <td><span class="etiqueta e-{{ h.Estado|lower }}">{{ h.Estado }}</span></td>
+          <td class="suave">{{ h.Apertura|date:"d/m/Y" }}</td>
+          <td class="suave">{{ h.Cierre|date:"d/m/Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="vacio"><i class="bi bi-emoji-smile"></i>Este equipo no ha tenido fallas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

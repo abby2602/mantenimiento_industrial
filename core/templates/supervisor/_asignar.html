@@ -1,0 +1,10 @@
+<form method="post" action="{% url 'sup_asignar' %}" class="en-linea">
+  {% csrf_token %}
+  <input type="hidden" name="orden" value="{{ o.IdOrden }}">
+  <input type="hidden" name="volver" value="{{ volver }}">
+  <select name="tecnico" required>
+    <option value="">Técnico…</option>
+    {% for t in tecnicos %}<option value="{{ t.id_tecnico }}">{{ t.nombre }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-chico"><i class="bi bi-person-check"></i> Asignar</button>
+</form>

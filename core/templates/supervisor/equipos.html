@@ -1,0 +1,27 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Equipos</h1>
+    <p>Consulta el historial de fallas de cada máquina.</p>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Código</th><th>Área</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {% for e in equipos %}
+        <tr>
+          <td class="folio">{{ e.codigo }}</td>
+          <td>{{ e.area.nombre }}</td>
+          <td><span class="etiqueta e-{{ e.estado|slugify }}">{{ e.estado }}</span></td>
+          <td style="text-align:right"><a class="btn btn-sec btn-chico" href="{% url 'sup_historial' e.id_equipo %}"><i class="bi bi-clock-history"></i> Historial</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

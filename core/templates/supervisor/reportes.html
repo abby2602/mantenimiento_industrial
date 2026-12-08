@@ -1,0 +1,59 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Reportes</h1>
+    <p>Indicadores para detectar áreas y equipos problemáticos.</p>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><div><h2><i class="bi bi-bar-chart-line"></i> Fallas por área</h2><p>Total histórico y pendientes</p></div></div>
+    {% for r in por_area %}
+      <div class="barra-fila">
+        <span>{{ r.Area }}</span>
+        <div class="barra"><div style="width: {{ r.porcentaje }}%"></div></div>
+        <small>{{ r.TotalFallas }} · {{ r.FallasPendientes }} pend.</small>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><div><h2><i class="bi bi-trophy"></i> Fallas recurrentes</h2><p>Equipos con 2 o más fallas</p></div></div>
+    <table class="tabla">
+      <tbody>
+        {% for r in ranking %}
+        <tr>
+          <td style="width:40px"><span class="medalla {% if r.Posicion <= 3 %}m{{ r.Posicion }}{% endif %}">{{ r.Posicion }}</span></td>
+          <td><span class="folio">{{ r.Codigo }}</span><br><small class="suave">{{ r.Area }}</small></td>
+          <td style="text-align:right"><strong>{{ r.Fallas }}</strong> <small class="suave">fallas</small></td>
+        </tr>
+        {% empty %}
+        <tr><td class="vacio">Sin equipos recurrentes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="tarjeta" style="margin-top:22px">
+  <div class="tarjeta-titulo">
+    <div><h2><i class="bi bi-calendar3"></i> Órdenes cerradas por área y mes</h2><p>Primer trimestre de {{ anio }}</p></div>
+    <form method="get" class="en-linea">
+      <input type="number" name="anio" value="{{ anio }}" min="2000" max="2100" style="min-width:100px;width:100px">
+      <button class="btn btn-sec btn-chico">Ver año</button>
+    </form>
+  </div>
+  <table class="tabla">
+    <thead><tr><th>Área</th><th>Enero</th><th>Febrero</th><th>Marzo</th></tr></thead>
+    <tbody>
+      {% for c in cierres %}
+      <tr><td class="folio">{{ c.Area }}</td><td>{{ c.Enero }}</td><td>{{ c.Febrero }}</td><td>{{ c.Marzo }}</td></tr>
+      {% empty %}
+      <tr><td colspan="4" class="vacio">No hay cierres registrados en {{ anio }}.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

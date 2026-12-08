@@ -1,0 +1,45 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Equipos</h1>
+    <p>Maquinaria registrada por área. El estado cambia solo según sus órdenes.</p>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><h2><i class="bi bi-cpu"></i> Inventario de equipos</h2></div>
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead><tr><th>Código</th><th>Área</th><th>Estado</th></tr></thead>
+        <tbody>
+          {% for e in equipos %}
+          <tr>
+            <td class="folio">{{ e.codigo }}</td>
+            <td>{{ e.area.nombre }}</td>
+            <td><span class="etiqueta e-{{ e.estado|slugify }}">{{ e.estado }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><h2><i class="bi bi-plus-circle"></i> Registrar equipo</h2></div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="campo">
+        <label>Área *</label>
+        <select name="area" required>
+          <option value="">Elige el área…</option>
+          {% for a in areas %}<option value="{{ a.id_area }}">{{ a.nombre }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="campo"><label>Código *</label><input name="codigo" maxlength="20" placeholder="Ej. COR-03" required></div>
+      <button class="btn btn-ancho"><i class="bi bi-check2"></i> Guardar equipo</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

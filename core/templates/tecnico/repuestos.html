@@ -1,0 +1,30 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Repuestos</h1>
+    <p>Consulta qué hay disponible antes de ir al almacén.</p>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>SKU</th><th>Descripción</th><th>Disponibles</th></tr></thead>
+      <tbody>
+        {% for r in repuestos %}
+        <tr>
+          <td class="folio">{{ r.sku }}</td>
+          <td>{{ r.descripcion }}</td>
+          <td>
+            {% if r.existencia == 0 %}<span class="etiqueta e-agotado">Agotado</span>
+            {% elif r.existencia < 5 %}<span class="etiqueta e-abierta">{{ r.existencia }} pzas</span>
+            {% else %}<span class="etiqueta e-activo">{{ r.existencia }} pzas</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

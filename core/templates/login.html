@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block titulo %}Iniciar sesión · Mantenimiento Industrial{% endblock %}
+{% block clase_body %}rol-supervisor{% endblock %}
+
+{% block cuerpo %}
+<div class="login">
+  <section class="login-arte">
+    <i class="bi bi-gear-wide-connected login-fondo"></i>
+    <div class="marca">
+      <div class="marca-icono"><i class="bi bi-gear-wide-connected"></i></div>
+      <div class="marca-texto"><strong>Mantenimiento</strong><span>Industrial</span></div>
+    </div>
+    <div>
+      <h1>Control de órdenes de mantenimiento en planta</h1>
+      <p>Registra fallas, asigna técnicos y da seguimiento a cada intervención desde un solo lugar.</p>
+    </div>
+    <div class="login-roles">
+      <div><i class="bi bi-shield-lock"></i> Administradores gestionan usuarios, equipos e inventario</div>
+      <div><i class="bi bi-clipboard2-data"></i> Supervisores abren órdenes, asignan técnicos y ven reportes</div>
+      <div><i class="bi bi-tools"></i> Técnicos atienden sus órdenes y documentan la reparación</div>
+    </div>
+  </section>
+
+  <section class="login-form">
+    <form method="post">
+      {% csrf_token %}
+      <h2>Bienvenido 👋</h2>
+      <p>Inicia sesión con tu cuenta para continuar.</p>
+
+      {% if form.errors %}
+        <div class="alerta"><i class="bi bi-exclamation-circle"></i> Usuario o contraseña incorrectos.</div>
+      {% endif %}
+
+      <div class="campo">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" type="text" name="username" autofocus required>
+      </div>
+      <div class="campo">
+        <label for="clave">Contraseña</label>
+        <input id="clave" type="password" name="password" required>
+      </div>
+      <button class="btn btn-ancho" type="submit">Entrar <i class="bi bi-arrow-right"></i></button>
+    </form>
+  </section>
+</div>
+{% endblock %}

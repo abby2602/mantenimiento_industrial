@@ -1,0 +1,47 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Órdenes</h1>
+    <p>Todas las órdenes de mantenimiento, ordenadas por prioridad.</p>
+  </div>
+  <div class="filtros">
+    <a href="?" class="{% if not filtro %}activo{% endif %}">Todas</a>
+    <a href="?estado=Abierta" class="{% if filtro == 'Abierta' %}activo{% endif %}">Abiertas</a>
+    <a href="?estado=Asignada" class="{% if filtro == 'Asignada' %}activo{% endif %}">Asignadas</a>
+    <a href="?estado=Cerrada" class="{% if filtro == 'Cerrada' %}activo{% endif %}">Cerradas</a>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Folio</th><th>Equipo</th><th>Falla</th><th>Prioridad</th><th>Estado</th><th>Técnico</th><th>Apertura</th><th>Acción</th></tr></thead>
+      <tbody>
+        {% for o in ordenes %}
+        <tr>
+          <td class="folio">#{{ o.Folio }}</td>
+          <td>{{ o.Equipo }}<br><small class="suave">{{ o.Area }}</small></td>
+          <td>{{ o.DescripcionFalla }}</td>
+          <td><span class="etiqueta p-{{ o.Prioridad|lower }}">{{ o.Prioridad }}</span></td>
+          <td><span class="etiqueta e-{{ o.Estado|lower }}">{{ o.Estado }}</span></td>
+          <td>{{ o.Tecnico|default:"—" }}</td>
+          <td class="suave">{{ o.Apertura|date:"d/m/Y" }}</td>
+          <td>
+            {% if o.Estado == 'Abierta' %}
+              {% include 'supervisor/_asignar.html' with volver='sup_ordenes' %}
+            {% elif o.Estado == 'Cerrada' %}
+              <a class="btn btn-sec btn-chico" href="{% url 'sup_notas' o.IdOrden %}"><i class="bi bi-file-earmark-lock"></i> Ver notas</a>
+            {% else %}
+              <small class="suave">En proceso</small>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="vacio"><i class="bi bi-inbox"></i>No hay órdenes con ese filtro.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

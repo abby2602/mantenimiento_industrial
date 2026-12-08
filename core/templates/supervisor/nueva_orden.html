@@ -1,0 +1,50 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Nueva orden</h1>
+    <p>Reporta una falla. El folio se genera automáticamente y el equipo pasa a "En mantenimiento".</p>
+  </div>
+</div>
+
+<div class="tarjeta" style="max-width:640px">
+  <form method="post">
+    {% csrf_token %}
+    <div class="campo">
+      <label>Equipo con falla *</label>
+      <select name="equipo" required>
+        <option value="">Elige el equipo…</option>
+        {% regroup equipos by area.nombre as por_area %}
+        {% for grupo in por_area %}
+          <optgroup label="{{ grupo.grouper }}">
+            {% for e in grupo.list %}<option value="{{ e.id_equipo }}">{{ e.codigo }} · {{ e.estado }}</option>{% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="campo">
+      <label>Prioridad *</label>
+      <div class="prioridades">
+        <input type="radio" name="prioridad" id="p1" value="1" required>
+        <label for="p1">🔴 Alta<small>Paro de línea</small></label>
+        <input type="radio" name="prioridad" id="p2" value="2">
+        <label for="p2">🟠 Media<small>Afecta producción</small></label>
+        <input type="radio" name="prioridad" id="p3" value="3">
+        <label for="p3">🟢 Baja<small>Puede esperar</small></label>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Descripción de la falla *</label>
+      <textarea name="descripcion" maxlength="250" placeholder="¿Qué está fallando?" required></textarea>
+      <small>Máximo 250 caracteres.</small>
+    </div>
+
+    <div class="en-linea">
+      <button class="btn" type="submit"><i class="bi bi-send"></i> Abrir orden</button>
+      <a class="btn btn-sec" href="{% url 'sup_inicio' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

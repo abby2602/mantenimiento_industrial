@@ -1,0 +1,31 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Historial</h1>
+    <p>Órdenes que ya cerraste.</p>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Folio</th><th>Equipo</th><th>Falla</th><th>Prioridad</th><th>Apertura</th><th></th></tr></thead>
+      <tbody>
+        {% for o in cerradas %}
+        <tr>
+          <td class="folio">#{{ o.Folio }}</td>
+          <td>{{ o.Equipo }}</td>
+          <td>{{ o.DescripcionFalla }}</td>
+          <td><span class="etiqueta p-{{ o.Prioridad|lower }}">{{ o.Prioridad }}</span></td>
+          <td class="suave">{{ o.Apertura|date:"d/m/Y" }}</td>
+          <td style="text-align:right"><a class="btn btn-sec btn-chico" href="{% url 'tec_notas' o.IdOrden %}"><i class="bi bi-journal-text"></i> Mis notas</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="vacio"><i class="bi bi-clock-history"></i>Todavía no has cerrado órdenes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

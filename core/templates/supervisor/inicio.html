@@ -1,0 +1,67 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Hola, {{ user.first_name|default:user.username }}</h1>
+    <p>Resumen de órdenes de mantenimiento.</p>
+  </div>
+  <a class="btn" href="{% url 'sup_nueva_orden' %}"><i class="bi bi-plus-lg"></i> Nueva orden</a>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-icono ambar"><i class="bi bi-inbox"></i></div><div><strong>{{ abiertas }}</strong><span>Sin asignar</span></div></div>
+  <div class="kpi"><div class="kpi-icono"><i class="bi bi-person-gear"></i></div><div><strong>{{ asignadas }}</strong><span>En proceso</span></div></div>
+  <div class="kpi"><div class="kpi-icono verde"><i class="bi bi-check2-circle"></i></div><div><strong>{{ cerradas }}</strong><span>Cerradas</span></div></div>
+  <div class="kpi"><div class="kpi-icono rojo"><i class="bi bi-exclamation-octagon"></i></div><div><strong>{{ equipos_mant }}</strong><span>Equipos detenidos</span></div></div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta-titulo">
+    <div><h2><i class="bi bi-inbox"></i> Órdenes por asignar</h2><p>Elige un técnico activo para cada orden abierta.</p></div>
+  </div>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Folio</th><th>Equipo</th><th>Falla</th><th>Prioridad</th><th>Asignar a</th></tr></thead>
+      <tbody>
+        {% for o in pendientes %}
+        <tr>
+          <td class="folio">#{{ o.Folio }}</td>
+          <td>{{ o.Equipo }}<br><small class="suave">{{ o.Area }}</small></td>
+          <td>{{ o.DescripcionFalla }}</td>
+          <td><span class="etiqueta p-{{ o.Prioridad|lower }}">{{ o.Prioridad }}</span></td>
+          <td>{% include 'supervisor/_asignar.html' with volver='sup_inicio' %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="vacio"><i class="bi bi-emoji-smile"></i>No hay órdenes pendientes de asignar.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="tarjeta-titulo">
+    <div><h2><i class="bi bi-person-gear"></i> En proceso</h2><p>Órdenes que un técnico está atendiendo.</p></div>
+    <a href="{% url 'sup_ordenes' %}">Ver todas las órdenes</a>
+  </div>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Folio</th><th>Equipo</th><th>Técnico</th><th>Falla</th><th>Prioridad</th><th>Desde</th></tr></thead>
+      <tbody>
+        {% for o in en_proceso %}
+        <tr>
+          <td class="folio">#{{ o.Folio }}</td>
+          <td>{{ o.Equipo }}</td>
+          <td>{{ o.Tecnico }}</td>
+          <td>{{ o.DescripcionFalla }}</td>
+          <td><span class="etiqueta p-{{ o.Prioridad|lower }}">{{ o.Prioridad }}</span></td>
+          <td class="suave">{{ o.Apertura|date:"d/m/Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="vacio">No hay órdenes en proceso.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

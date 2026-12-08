@@ -1,0 +1,86 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Usuarios</h1>
+    <p>Crea cuentas y define qué puede hacer cada persona.</p>
+  </div>
+</div>
+
+<div class="rejilla-2">
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><h2><i class="bi bi-people"></i> Cuentas registradas</h2></div>
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead><tr><th>Usuario</th><th>Rol</th><th>Técnico ligado</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          {% for u in usuarios %}
+          <tr>
+            <td>
+              <span class="folio">{{ u.username }}</span><br>
+              <small class="suave">{{ u.get_full_name|default:"Sin nombre" }}</small>
+            </td>
+            <td><span class="etiqueta e-rol">{{ u.rol }}</span></td>
+            <td>{{ u.tecnico_ligado.nombre|default:"—" }}</td>
+            <td>{% if u.is_active %}<span class="etiqueta e-activo">Activo</span>{% else %}<span class="etiqueta e-inactivo">Inactivo</span>{% endif %}</td>
+            <td>
+              {% if u != user %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="estado">
+                <input type="hidden" name="id" value="{{ u.pk }}">
+                {% if u.is_active %}
+                  <button class="btn btn-peligro btn-chico"><i class="bi bi-person-x"></i> Desactivar</button>
+                {% else %}
+                  <button class="btn btn-exito btn-chico"><i class="bi bi-person-check"></i> Activar</button>
+                {% endif %}
+              </form>
+              {% else %}<small class="suave">Tú</small>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="tarjeta-titulo"><h2><i class="bi bi-person-plus"></i> Nuevo usuario</h2></div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="crear">
+      <div class="fila-campos">
+        <div class="campo"><label>Nombre</label><input name="first_name"></div>
+        <div class="campo"><label>Apellidos</label><input name="last_name"></div>
+      </div>
+      <div class="campo"><label>Correo</label><input type="email" name="email"></div>
+      <div class="campo"><label>Usuario *</label><input name="username" required></div>
+      <div class="campo"><label>Contraseña *</label><input type="password" name="password" minlength="6" required><small>Mínimo 6 caracteres.</small></div>
+      <div class="campo">
+        <label>Rol *</label>
+        <select name="rol" id="rol" required>
+          <option value="">Elige un rol…</option>
+          {% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="campo" id="campo-tecnico" style="display:none">
+        <label>Técnico *</label>
+        <select name="tecnico">
+          <option value="">Elige al técnico…</option>
+          {% for t in tecnicos_libres %}<option value="{{ t.id_tecnico }}">{{ t.nombre }}</option>{% endfor %}
+        </select>
+        <small>Solo aparecen técnicos activos que todavía no tienen cuenta.</small>
+      </div>
+      <button class="btn btn-ancho" type="submit"><i class="bi bi-check2"></i> Crear usuario</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const rol = document.getElementById('rol');
+  const campo = document.getElementById('campo-tecnico');
+  rol.addEventListener('change', () => {
+    campo.style.display = rol.value === 'Tecnico' ? 'block' : 'none';
+  });
+</script>
+{% endblock %}

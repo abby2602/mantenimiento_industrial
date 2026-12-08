@@ -1,0 +1,36 @@
+{% extends 'panel.html' %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Hola, {{ tecnico.nombre }} 🔧</h1>
+    <p>Estas son las órdenes que tienes asignadas.</p>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-icono"><i class="bi bi-wrench-adjustable"></i></div><div><strong>{{ total_asignadas }}</strong><span>Por atender</span></div></div>
+  <div class="kpi"><div class="kpi-icono rojo"><i class="bi bi-lightning-charge"></i></div><div><strong>{{ alta }}</strong><span>Prioridad alta</span></div></div>
+  <div class="kpi"><div class="kpi-icono verde"><i class="bi bi-check2-all"></i></div><div><strong>{{ total_cerradas }}</strong><span>Cerradas por ti</span></div></div>
+</div>
+
+{% if asignadas %}
+<div class="ordenes-grid">
+  {% for o in asignadas %}
+  <div class="orden-card prio-{{ o.Prioridad|lower }}">
+    <div class="cabecera">
+      <span class="folio">Folio #{{ o.Folio }}</span>
+      <span class="etiqueta p-{{ o.Prioridad|lower }}">{{ o.Prioridad }}</span>
+    </div>
+    <h3>{{ o.DescripcionFalla }}</h3>
+    <div class="meta">
+      <span><i class="bi bi-cpu"></i>{{ o.Equipo }}</span>
+      <span><i class="bi bi-calendar3"></i>{{ o.Apertura|date:"d/m/Y" }}</span>
+    </div>
+    <a class="btn" href="{% url 'tec_intervencion' o.IdOrden %}"><i class="bi bi-clipboard-check"></i> Registrar y cerrar</a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="tarjeta"><p class="vacio"><i class="bi bi-cup-hot"></i>No tienes órdenes pendientes. ¡Todo al día!</p></div>
+{% endif %}
+{% endblock %}
